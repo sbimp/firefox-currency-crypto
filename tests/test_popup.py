@@ -56,7 +56,7 @@ def open_popup(d):
 def txt(d, id_):
     return d.find_element(By.ID, id_).text
 
-def wait_status(d, needle, timeout=25):
+def wait_status(d, needle, timeout=50):
     end = time.time() + timeout
     while time.time() < end:
         s = txt(d, 'status')
@@ -75,11 +75,14 @@ def pick(d, which, query):
     time.sleep(0.4)
 
 def result_num(d):
-    v = d.find_element(By.ID, 'result').get_attribute('data-plain')
+    v = d.find_element(By.ID, 'amountTo').get_attribute('data-plain')
     return float(v) if v else None
 
-def set_amount(d, v):
-    a = d.find_element(By.ID, 'amount')
+def val(d, id_):
+    return d.find_element(By.ID, id_).get_attribute('value')
+
+def set_amount(d, v, id_='amount'):
+    a = d.find_element(By.ID, id_)
     a.send_keys(Keys.CONTROL, 'a')
     a.send_keys(v)
     time.sleep(0.3)
@@ -87,9 +90,18 @@ def set_amount(d, v):
 def shot(d, name):
     d.find_element(By.TAG_NAME, 'body').screenshot(os.path.join(OUT, name))
 
+def get_json(url, tries=4):
+    for i in range(tries):
+        try:
+            return json.load(urllib.request.urlopen(url, timeout=10))
+        except Exception:
+            if i == tries - 1:
+                raise
+            time.sleep(2)
+
 def ref_btc_usd():
-    b = json.load(urllib.request.urlopen('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT', timeout=10))
-    c = json.load(urllib.request.urlopen('https://api.coinbase.com/v2/exchange-rates?currency=USD', timeout=10))
+    b = get_json('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT')
+    c = get_json('https://api.coinbase.com/v2/exchange-rates?currency=USD')
     return float(b['price']) / float(c['data']['rates']['USDT'])
 
 # ---------- 1. normal run ----------
@@ -98,7 +110,9 @@ try:
     open_popup(d)
     s = wait_status(d, 'Coinbase')
     check('loads base rates (Coinbase)', 'Coinbase' in s, s)
-    check('default pair USD->EUR has result', (result_num(d) or 0) > 0.5, txt(d, 'result'))
+    check('default pair USD->EUR has result', (result_num(d) or 0) > 0.5, val(d, 'amountTo'))
+    check('Manrope font loaded', d.execute_script("return document.fonts.check('700 16px Manrope') && [...document.fonts].some(f => f.family.includes('Manrope') && f.status === 'loaded')"))
+    check('live dot is green (fresh)', 'fresh' in d.find_element(By.ID, 'live').get_attribute('class'), d.find_element(By.ID, 'live').get_attribute('class'))
     shot(d, '01_default.png')
 
     pick(d, 'from', 'btc'); pick(d, 'to', 'usd')
@@ -107,6 +121,13 @@ try:
     got, ref = result_num(d), ref_btc_usd()
     check('BTC->USD matches Binance/USDT reference (<0.3%)', got and abs(got - ref) / ref < 0.003, f'popup={got} ref={ref:.2f}')
     shot(d, '02_btc_usd.png')
+
+    # reverse input: type into "You get"
+    set_amount(d, '100000', 'amountTo')
+    fv = parseflt = float(val(d, 'amount').replace(',', '').replace('\u00a0', '').replace(' ', ''))
+    check('reverse: 100000 USD -> ~1.95 BTC in "give"', abs(fv * got - 100000) / 100000 < 0.005, val(d, 'amount'))
+    set_amount(d, '1', 'amount')
+    check('typing in "give" again re-anchors', abs((result_num(d) or 0) - got) / got < 0.005, val(d, 'amountTo'))
 
     # search by name
     d.find_element(By.ID, 'toBtn').click(); time.sleep(0.3)
@@ -120,25 +141,26 @@ try:
     pick(d, 'from', 'usd'); pick(d, 'to', 'tmt')
     set_amount(d, '100')
     check('TMT row visible', d.find_element(By.ID, 'tmtRow').is_displayed())
-    check('100 USD = 1950 TMT (manual 19.5)', abs((result_num(d) or 0) - 1950) < 1e-6, txt(d, 'result'))
+    check('100 USD = 1950 TMT (manual 19.5)', abs((result_num(d) or 0) - 1950) < 1e-6, val(d, 'amountTo'))
     shot(d, '04_tmt_manual.png')
     r = d.find_element(By.ID, 'tmtRate'); r.send_keys(Keys.CONTROL, 'a'); r.send_keys('20'); time.sleep(0.3)
-    check('manual rate edit 20 -> 2000', abs((result_num(d) or 0) - 2000) < 1e-6, txt(d, 'result'))
+    check('manual rate edit 20 -> 2000', abs((result_num(d) or 0) - 2000) < 1e-6, val(d, 'amountTo'))
     from selenium.webdriver.support.ui import Select
     Select(d.find_element(By.ID, 'tmtMode')).select_by_value('official'); time.sleep(0.3)
     v = result_num(d) or 0
     check('official TMT ~350', 340 < v < 360, v)
     Select(d.find_element(By.ID, 'tmtMode')).select_by_value('manual'); time.sleep(0.3)
 
-    # swap
+    # swap: amounts follow their currencies (100 USD stays 100 USD)
     d.find_element(By.ID, 'swapBtn').click(); time.sleep(0.3)
-    check('swap -> 100 TMT = 5 USD', abs((result_num(d) or 0) - 5) < 1e-6, txt(d, 'result'))
+    check('swap -> 2000 TMT = 100 USD', abs((result_num(d) or 0) - 100) < 1e-6 and val(d, 'amount').replace(',', '').replace('\u00a0', '').replace(' ', '') == '2000',
+          f"{val(d, 'amount')} TMT -> {val(d, 'amountTo')} USD")
 
     # amount with comma and spaces
     set_amount(d, '1 000,5')
-    check('amount "1 000,5" parsed', abs((result_num(d) or 0) - 50.025) < 1e-6, txt(d, 'result'))
+    check('amount "1 000,5" parsed', abs((result_num(d) or 0) - 50.025) < 1e-6, val(d, 'amountTo'))
     set_amount(d, 'abc')
-    check('invalid amount shows dash', d.find_element(By.ID, 'result').text.startswith('—'))
+    check('invalid amount -> empty result with dash placeholder', val(d, 'amountTo') == '' and d.find_element(By.ID, 'amountTo').get_attribute('placeholder') == '—')
     set_amount(d, '1')
 
     # favourites
@@ -189,7 +211,7 @@ d = make(dark=True)
 try:
     open_popup(d); wait_status(d, 'Coinbase'); time.sleep(1)
     bg = d.execute_script("return getComputedStyle(document.body).backgroundColor")
-    check('dark theme applied', bg == 'rgb(28, 29, 33)', bg)
+    check('dark theme applied', bg == 'rgb(21, 23, 27)', bg)
     shot(d, '07_dark.png')
 finally:
     d.quit()

@@ -8,7 +8,7 @@
  * converted USDT -> USD with the base USDT rate.
  */
 const Rates = (() => {
-  const TIMEOUT_MS = 8000;
+  const TIMEOUT_MS = 15000;                   // slow links (e.g. TM) need more than 8 s
   const NO_BINANCE_TTL = 24 * 3600 * 1000;   // re-probe "not listed" coins once a day
   const BINANCE_HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com'];
   const SKIP_LIVE = new Set(['USD', 'USDT']);

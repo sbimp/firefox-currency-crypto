@@ -7,22 +7,43 @@
 </head>
 <body>
   <main id="app">
-    <label class="amount">
-      <span data-i18n="amount"></span>
-      <input id="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1">
-    </label>
+    <header class="top">
+      <span class="brand"><span class="mark"></span><span data-i18n="extShortName"></span></span>
+      <span id="live" class="live"><span class="dot"></span><span id="status"></span></span>
+      <button id="refreshBtn" class="ibtn" type="button" data-i18n-title="refresh" data-icon="refresh"></button>
+    </header>
 
-    <div class="pair">
-      <button id="fromBtn" class="cur" type="button"></button>
-      <button id="swapBtn" class="swap" type="button" data-i18n-title="swap">⇄</button>
-      <button id="toBtn" class="cur" type="button"></button>
+    <div class="rows">
+      <div class="row" id="rowFrom">
+        <label class="lbl" for="amount" data-i18n="give"></label>
+        <div class="line">
+          <input id="amount" class="amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
+          <button id="fromBtn" class="chip" type="button"></button>
+        </div>
+      </div>
+      <button id="swapBtn" class="swap" type="button" data-i18n-title="swap" data-icon="swap"></button>
+      <div class="row" id="rowTo">
+        <div class="lbl-line">
+          <label class="lbl" for="amountTo" data-i18n="get"></label>
+          <button id="copyBtn" class="ibtn sm" type="button" data-i18n-title="clickToCopy" data-icon="copy"></button>
+        </div>
+        <div class="line">
+          <input id="amountTo" class="amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
+          <button id="toBtn" class="chip" type="button"></button>
+        </div>
+      </div>
     </div>
 
-    <div id="result" class="result" role="button" tabindex="0" data-i18n-title="clickToCopy">—</div>
-    <div id="unit" class="unit"></div>
+    <div class="rate">
+      <div class="rate-txt">
+        <div id="unit" class="unit"></div>
+        <div id="unitBack" class="unit-back"></div>
+      </div>
+      <button id="favBtn" class="ibtn star" type="button" data-i18n-title="addFav" data-icon="star"></button>
+    </div>
 
     <div id="tmtRow" class="tmt" hidden>
-      <span data-i18n="tmtTitle"></span>
+      <span class="tmt-title" data-i18n="tmtTitle"></span>
       <div class="tmt-ctl">
         <select id="tmtMode">
           <option value="manual" data-i18n="tmtManual"></option>
@@ -30,12 +51,6 @@
         </select>
         <input id="tmtRate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
       </div>
-    </div>
-
-    <div class="meta">
-      <span id="status" class="status"></span>
-      <button id="favBtn" class="icon" type="button" data-i18n-title="addFav">☆</button>
-      <button id="refreshBtn" class="icon" type="button" data-i18n-title="refresh">⟳</button>
     </div>
 
     <section class="favs">
@@ -47,8 +62,9 @@
 
   <div id="picker" class="picker" hidden>
     <div class="picker-head">
+      <span class="search-ico" data-icon="search"></span>
       <input id="pickSearch" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="search">
-      <button id="pickClose" class="icon" type="button">✕</button>
+      <button id="pickClose" class="ibtn" type="button" data-icon="close"></button>
     </div>
     <ul id="pickList" role="listbox"></ul>
   </div>

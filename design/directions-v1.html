@@ -1,0 +1,131 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  .board { display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; }
+  .col { display:flex; flex-direction:column; gap:8px; }
+  .cap { font-size:13px; color:var(--muted-foreground); max-width:300px; }
+  .cap b { color:var(--foreground); font-size:14px; }
+
+  .pop { width:300px; border-radius:12px; overflow:hidden; box-shadow:0 8px 28px rgba(0,0,0,.35);
+         font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- A: exchange rows ---------- */
+  .a { background:#16181c; color:#eef0f3; padding:14px; }
+  .a .top { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#8b929c; }
+  .a .live { display:flex; align-items:center; gap:6px; }
+  .a .dot { width:7px; height:7px; border-radius:50%; background:#34d399; box-shadow:0 0 0 3px rgba(52,211,153,.18); }
+  .a .rows { position:relative; margin-top:10px; }
+  .a .row { background:#1f2228; border:1px solid #2a2e35; border-radius:10px; padding:10px 12px; }
+  .a .row + .row { margin-top:6px; }
+  .a .row.on { border-color:#3b82f6; }
+  .a .lbl { font-size:11px; color:#8b929c; }
+  .a .line { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px; }
+  .a .amt { font-size:26px; font-weight:650; letter-spacing:-.01em; }
+  .a .chip { display:flex; align-items:center; gap:6px; background:#2a2e35; border-radius:999px; padding:4px 10px 4px 4px; font-weight:600; font-size:14px; }
+  .a .bdg { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:700; color:#fff; }
+  .a .chip i { font-style:normal; color:#8b929c; font-size:10px; }
+  .a .sw { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:30px; height:30px; border-radius:50%;
+           background:#16181c; border:1px solid #2a2e35; display:grid; place-items:center; color:#8b929c; font-size:14px; }
+  .a .rate { display:flex; justify-content:space-between; align-items:center; margin-top:10px; font-size:12px; color:#8b929c; }
+  .a .rate b { color:#eef0f3; font-weight:600; }
+  .a .star { color:#f5b301; font-size:15px; }
+  .a .fh { margin-top:14px; font-size:11px; color:#8b929c; letter-spacing:.06em; text-transform:uppercase; }
+  .a .fav { display:flex; align-items:center; gap:8px; padding:7px 4px; border-bottom:1px solid #22252b; font-size:13px; }
+  .a .fav:last-child { border-bottom:none; }
+  .a .pair { display:flex; }
+  .a .pair .bdg { width:18px; height:18px; font-size:9px; border:2px solid #16181c; }
+  .a .pair .bdg + .bdg { margin-left:-6px; }
+  .a .fav .v { margin-left:auto; font-weight:600; }
+
+  /* ---------- B: calculator display ---------- */
+  .b { background:#0d0f0e; color:#d7e2dc; }
+  .b .disp { padding:16px 16px 12px; background:linear-gradient(#111513,#0d0f0e); border-bottom:1px solid #1d2420; }
+  .b .from { font-family:"Cascadia Mono",Consolas,monospace; font-size:13px; color:#6f8a7c; }
+  .b .big { font-family:"Cascadia Mono",Consolas,monospace; font-size:30px; color:#7cf2b4; margin-top:4px; letter-spacing:-.02em; }
+  .b .big small { font-size:14px; color:#4f6b5d; margin-left:6px; }
+  .b .meta { display:flex; justify-content:space-between; font-size:11px; color:#4f6b5d; margin-top:6px; font-family:"Cascadia Mono",Consolas,monospace; }
+  .b .meta .ok { color:#7cf2b4; }
+  .b .ctl { display:grid; grid-template-columns:1fr 34px 1fr; gap:6px; padding:12px 14px 4px; }
+  .b .sel { border:1px solid #233029; border-radius:6px; padding:7px 9px; font-size:13px; }
+  .b .sel b { display:block; color:#e9f3ee; font-size:15px; }
+  .b .sel span { color:#5d7569; font-size:11px; }
+  .b .x { display:grid; place-items:center; color:#5d7569; }
+  .b .inp { margin:8px 14px 0; border:1px solid #2f6b4c; border-radius:6px; padding:8px 10px; font-family:"Cascadia Mono",Consolas,monospace; font-size:16px; color:#e9f3ee; }
+  .b .tick { margin-top:12px; border-top:1px solid #1d2420; }
+  .b .tr { display:grid; grid-template-columns:auto 1fr; padding:7px 14px; font-family:"Cascadia Mono",Consolas,monospace; font-size:12px; border-bottom:1px solid #151a17; }
+  .b .tr span { color:#5d7569; }
+  .b .tr b { text-align:right; color:#d7e2dc; font-weight:400; }
+
+  /* ---------- C: polished current ---------- */
+  .c { background:#1c1d21; color:#eceef1; padding:14px; }
+  .c .l { font-size:11px; color:#9aa1ab; }
+  .c .in { margin-top:4px; background:#26282d; border:1px solid #33363c; border-radius:8px; padding:7px 10px; font-size:18px; font-weight:600; }
+  .c .p { display:grid; grid-template-columns:1fr 30px 1fr; gap:6px; margin-top:8px; }
+  .c .cu { background:#26282d; border:1px solid #33363c; border-radius:8px; padding:6px 9px; }
+  .c .cu b { display:block; } .c .cu span { font-size:11px; color:#9aa1ab; }
+  .c .s { display:grid; place-items:center; color:#9aa1ab; }
+  .c .res { margin-top:12px; background:#23252a; border-radius:10px; padding:10px 12px; }
+  .c .res .r { font-size:24px; font-weight:700; } .c .res .r small { font-size:14px; color:#9aa1ab; }
+  .c .res .u { font-size:11px; color:#9aa1ab; margin-top:2px; }
+  .c .st { display:flex; justify-content:space-between; font-size:11px; color:#9aa1ab; margin-top:8px; }
+  .c .fh { margin-top:12px; font-size:11px; color:#9aa1ab; text-transform:uppercase; letter-spacing:.05em; }
+  .c .f { display:flex; justify-content:space-between; font-size:13px; padding:6px 0; border-bottom:1px solid #2a2c31; }
+  .c .f:last-child { border:none; }
+</style></head>
+<body>
+<div class="board">
+
+  <div class="col">
+    <div class="cap"><b>A · Обменник (рекомендую)</b><br>Две строки «отдаю / получаю», как в Wise и Revolut. Обе суммы можно редактировать, есть цветные значки монет, у избранного — двойные значки.</div>
+    <div class="pop a">
+      <div class="top"><span>Конвертер</span><span class="live"><span class="dot"></span>Binance · 3 с</span></div>
+      <div class="rows">
+        <div class="row on"><div class="lbl">Отдаю</div>
+          <div class="line"><span class="amt num">1</span><span class="chip"><span class="bdg" style="background:#F7931A">₿</span>BTC <i>▾</i></span></div></div>
+        <div class="sw">⇅</div>
+        <div class="row"><div class="lbl">Получаю</div>
+          <div class="line"><span class="amt num">51 309,42</span><span class="chip"><span class="bdg" style="background:#3c8d5a">$</span>USD <i>▾</i></span></div></div>
+      </div>
+      <div class="rate"><span>1 USD = <b class="num">0,0000194897</b> BTC</span><span class="star">★</span></div>
+      <div class="fh">Избранное</div>
+      <div class="fav"><span class="pair"><span class="bdg" style="background:#F7931A">₿</span><span class="bdg" style="background:#3c8d5a">$</span></span>BTC → USD<span class="v num">51 309,42</span></div>
+      <div class="fav"><span class="pair"><span class="bdg" style="background:#627EEA">Ξ</span><span class="bdg" style="background:#3c8d5a">$</span></span>ETH → USD<span class="v num">1 506,77</span></div>
+      <div class="fav"><span class="pair"><span class="bdg" style="background:#3c8d5a">$</span><span class="bdg" style="background:#0f8a6b">m</span></span>USD → TMT<span class="v num">19,50</span></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="cap"><b>B · Калькулятор / терминал</b><br>Крупный моноширинный дисплей, зелёный акцент, избранное в виде тикер-ленты. Самый узнаваемый вариант, но и самый «нишевый».</div>
+    <div class="pop b">
+      <div class="disp">
+        <div class="from num">1 BTC =</div>
+        <div class="big num">51 309.42<small>USD</small></div>
+        <div class="meta"><span class="ok">● live · binance</span><span>3s</span></div>
+      </div>
+      <div class="ctl"><div class="sel"><b>BTC</b><span>Bitcoin</span></div><div class="x">⇄</div><div class="sel"><b>USD</b><span>US Dollar</span></div></div>
+      <div class="inp num">1</div>
+      <div class="tick">
+        <div class="tr"><span>BTC/USD</span><b class="num">51 309.42</b></div>
+        <div class="tr"><span>ETH/USD</span><b class="num">1 506.77</b></div>
+        <div class="tr"><span>USD/TMT</span><b class="num">19.50</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="cap"><b>C · Текущий, но аккуратнее</b><br>Та же раскладка: результат в отдельной карточке, плотнее отступы, чище иерархия. Минимум риска.</div>
+    <div class="pop c">
+      <div class="l">Сумма</div><div class="in num">1</div>
+      <div class="p"><div class="cu"><b>BTC</b><span>Bitcoin</span></div><div class="s">⇄</div><div class="cu"><b>USD</b><span>доллар США</span></div></div>
+      <div class="res"><div class="r num">51 309,42 <small>USD</small></div><div class="u num">1 USD = 0,0000194897 BTC</div></div>
+      <div class="st"><span>Binance · 3 с назад</span><span>☆ ⟳</span></div>
+      <div class="fh">Избранное</div>
+      <div class="f"><span>BTC → USD</span><span class="num">51 309,42</span></div>
+      <div class="f"><span>ETH → USD</span><span class="num">1 506,77</span></div>
+      <div class="f"><span>USD → TMT</span><span class="num">19,50</span></div>
+    </div>
+  </div>
+
+</div>
+</body></html>
