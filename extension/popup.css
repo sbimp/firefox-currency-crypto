@@ -93,8 +93,17 @@ svg.i { width: 16px; height: 16px; display: block; fill: none; stroke: currentCo
   background: linear-gradient(var(--row), var(--row)) padding-box, var(--grad) border-box;
 }
 .lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-.lbl-line { display: flex; align-items: center; justify-content: space-between; height: 16px; }
-#rowFrom .lbl { display: block; height: 16px; }
+.lbl-line { display: flex; align-items: center; gap: 6px; height: 18px; }
+.lbl { flex: none; }
+.cname {
+  flex: 1; min-width: 0; text-align: right; font-size: 11px; color: var(--faint); font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cname .tag {
+  font-size: 9px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--muted); background: var(--chip); border-radius: 4px; padding: 1px 4px; margin-right: 5px;
+}
+#rowTo .cname { margin-right: -2px; }
 .line { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
 .amt {
   flex: 1; min-width: 0; border: none; background: none; outline: none; padding: 0;

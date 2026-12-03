@@ -134,6 +134,11 @@ try:
     d.find_element(By.ID, 'pickSearch').send_keys('ethereum'); time.sleep(0.3)
     first = d.find_element(By.CSS_SELECTOR, '#pickList .opt b').text
     check('search by name finds ETH first', first == 'ETH', first)
+    for q, want in [('man', 'TMT'), ('манат', 'TMT'), ('доллар', 'USD'), ('рубль', 'RUB'), ('mana', 'MANA')]:
+        box = d.find_element(By.ID, 'pickSearch'); box.send_keys(Keys.CONTROL, 'a'); box.send_keys(q); time.sleep(0.3)
+        got_codes = [b.text for b in d.find_elements(By.CSS_SELECTOR, '#pickList .opt b')][:3]
+        check(f'search "{q}" -> {want} first', got_codes[:1] == [want], got_codes)
+    box = d.find_element(By.ID, 'pickSearch'); box.send_keys(Keys.CONTROL, 'a'); box.send_keys('ethereum'); time.sleep(0.3)
     shot(d, '03_picker.png')
     d.find_element(By.ID, 'pickSearch').send_keys(Keys.ESCAPE); time.sleep(0.3)
 

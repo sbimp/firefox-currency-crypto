@@ -15,7 +15,10 @@
 
     <div class="rows">
       <div class="row" id="rowFrom">
-        <label class="lbl" for="amount" data-i18n="give"></label>
+        <div class="lbl-line">
+          <label class="lbl" for="amount" data-i18n="give"></label>
+          <span id="nameFrom" class="cname"></span>
+        </div>
         <div class="line">
           <input id="amount" class="amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
           <button id="fromBtn" class="chip" type="button"></button>
@@ -25,6 +28,7 @@
       <div class="row" id="rowTo">
         <div class="lbl-line">
           <label class="lbl" for="amountTo" data-i18n="get"></label>
+          <span id="nameTo" class="cname"></span>
           <button id="copyBtn" class="ibtn sm" type="button" data-i18n-title="clickToCopy" data-icon="copy"></button>
         </div>
         <div class="line">

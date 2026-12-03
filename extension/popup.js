@@ -55,6 +55,35 @@ function nameOf(c) {
   return state.fiat[c] || '';
 }
 
+// colloquial names people actually type (RU + EN), matched as prefixes
+const ALIASES = {
+  TMT: ['манат', 'manat', 'туркмен'],
+  AZN: ['манат', 'manat', 'азербайджан'],
+  USD: ['доллар', 'бакс', 'dollar', 'buck'],
+  EUR: ['евро', 'euro'],
+  RUB: ['рубль', 'рубли', 'ruble', 'rouble'],
+  KZT: ['тенге', 'tenge'],
+  UZS: ['сум', 'som'],
+  TRY: ['лира', 'lira'],
+  CNY: ['юань', 'yuan', 'жэньминьби'],
+  GBP: ['фунт', 'pound'],
+  JPY: ['иена', 'йена', 'yen'],
+  AED: ['дирхам', 'dirham'],
+  UAH: ['гривна', 'hryvnia'],
+  BTC: ['биткоин', 'биткойн'],
+  ETH: ['эфир', 'эфириум'],
+  USDT: ['тезер', 'tether'],
+};
+
+const nameCache = {};
+function searchNames(code) {
+  if (nameCache[code]) return nameCache[code];
+  const list = [nameOf(code), state.fiat[code] || '', ...(ALIASES[code] || [])]
+    .filter(Boolean).map((s) => s.toLowerCase());
+  nameCache[code] = [...new Set(list)];
+  return nameCache[code];
+}
+
 const DECIMAL = (new Intl.NumberFormat(LANG).formatToParts(1.5).find((p) => p.type === 'decimal') || {}).value || '.';
 
 function parseNum(s) {
@@ -220,6 +249,13 @@ function fillChip(btn, code) {
   btn.title = n ? `${code} — ${n}` : code;
 }
 
+function fillName(node, code) {
+  node.textContent = '';
+  if (!isFiat(code)) node.append(el('span', 'tag', t('crypto')));
+  node.append(document.createTextNode(nameOf(code) || code));
+  node.title = node.textContent;
+}
+
 function sizeAmt(input) {
   const len = input.value.length;
   input.classList.toggle('s1', len > 10 && len <= 14);
@@ -239,6 +275,8 @@ function render() {
   const rates = effRates();
   fillChip($('fromBtn'), s.from);
   fillChip($('toBtn'), s.to);
+  fillName($('nameFrom'), s.from);
+  fillName($('nameTo'), s.to);
 
   const sd = sides(rates);
   const inFrom = $('amount');
@@ -435,16 +473,23 @@ function buildPickItems(query) {
   const scored = [];
   for (const code of all) {
     const c = code.toLowerCase();
-    const n = nameOf(code).toLowerCase();
+    const names = searchNames(code);
+    const wordStart = names.some((n) => n.split(/[\s\-()/.]+/).some((w) => w.startsWith(q)));
     let score = -1;
     if (c === q) score = 0;
+    else if ((ALIASES[code] || []).some((a) => a.startsWith(q))) score = 1;
     else if (c.startsWith(q)) score = 1;
-    else if (n.startsWith(q)) score = 2;
+    else if (names.some((n) => n.startsWith(q))) score = 2;
+    else if (wordStart) score = 2;
     else if (c.includes(q)) score = 3;
-    else if (n.includes(q)) score = 4;
+    else if (names.some((n) => n.includes(q))) score = 4;
+    // ordinary currencies win ties over coins with a similar ticker (manat vs MANA)
+    if (score > 0 && !isFiat(code)) score += 0.5;
     if (score >= 0) scored.push({ code, score });
   }
-  scored.sort((a, b) => a.score - b.score || a.code.length - b.code.length);
+  const popRank = (c) => { const i = POPULAR.indexOf(c); return i < 0 ? 99 : i; };
+  scored.sort((a, b) => a.score - b.score || popRank(a.code) - popRank(b.code)
+    || a.code.length - b.code.length || a.code.localeCompare(b.code));
   return scored.map(({ code }) => ({ code }));
 }
 
