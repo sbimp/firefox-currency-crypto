@@ -1,5 +1,7 @@
 dist/
 tests/screens/
+store/raw/
+store/*.html
 __pycache__/
 *.xpi
 # personal project notes (local paths, devices)

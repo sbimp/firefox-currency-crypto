@@ -3,6 +3,7 @@
   "extShortName": { "message": "Currency Converter" },
   "extDescription": { "message": "Convert currencies and cryptocurrencies in one click. Live rates from Coinbase and Binance with automatic fallbacks. No page access, no tracking." },
   "amount": { "message": "Amount" },
+  "brand": { "message": "Converter" },
   "give": { "message": "You give" },
   "get": { "message": "You get" },
   "offlineShort": { "message": "offline" },

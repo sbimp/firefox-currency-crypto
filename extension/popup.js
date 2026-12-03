@@ -365,10 +365,11 @@ function renderStatus() {
     return;
   }
   const s = state.settings;
-  const short = [];
+  const names = [];
   const full = [];
   const seen = new Set();
   let stale = false;
+  let oldest = null;        // { time, daily } of the least fresh source in the pair
   for (const code of [s.from, s.to]) {
     const src = srcOf(code);
     if (!src || seen.has(src)) continue;
@@ -377,20 +378,22 @@ function renderStatus() {
       full.push('TMT: ' + t('manualRate'));
       continue;
     }
+    names.push(src);
     const info = state.snap.sources[src];
-    if (!info) { short.push(src); full.push(src); continue; }
+    if (!info) { full.push(src); continue; }
     if (info.daily) {
       stale = true;
-      short.push(`${src} · ${dayFmt.format(new Date(info.time))}`);
       full.push(`${src} · ${t('dailyRate')} ${dayFmt.format(new Date(info.time))}`);
     } else {
       if (Date.now() - info.time > STALE_MS) stale = true;
-      short.push(`${src} · ${age(info.time)}`);
       full.push(`${src} · ${t('updated')} ${ago(info.time)}`);
     }
+    if (!oldest || info.time < oldest.time) oldest = info;
   }
-  if (!short.length) short.push(full.length ? t('manualRate') : 'Coinbase');
-  let text = short.join(' + ');
+  // live source first: "Binance + Coinbase · 4 s"
+  names.sort((a, b) => (b === 'Binance') - (a === 'Binance'));
+  let text = names.join(' + ') || (full.length ? t('manualRate') : 'Coinbase');
+  if (oldest) text += ' · ' + (oldest.daily ? dayFmt.format(new Date(oldest.time)) : age(oldest.time));
   let title = full.join('\n') || text;
   if (state.offline) {
     text = t('offlineShort');

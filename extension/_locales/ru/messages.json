@@ -3,6 +3,7 @@
   "extShortName": { "message": "Конвертер валют" },
   "extDescription": { "message": "Конвертация валют и криптовалют в один клик. Актуальные курсы Coinbase и Binance с автоматическими запасными источниками. Без доступа к страницам и без слежки." },
   "amount": { "message": "Сумма" },
+  "brand": { "message": "Конвертер" },
   "give": { "message": "Отдаю" },
   "get": { "message": "Получаю" },
   "offlineShort": { "message": "нет связи" },

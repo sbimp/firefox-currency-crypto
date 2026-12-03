@@ -124,7 +124,11 @@ try:
 
     # reverse input: type into "You get"
     set_amount(d, '100000', 'amountTo')
-    fv = parseflt = float(val(d, 'amount').replace(',', '').replace('\u00a0', '').replace(' ', ''))
+    for _ in range(20):
+        if val(d, 'amount') not in ('1', ''):
+            break
+        time.sleep(0.25)
+    fv = float(val(d, 'amount').replace(',', '').replace('\u00a0', '').replace(' ', ''))
     check('reverse: 100000 USD -> ~1.95 BTC in "give"', abs(fv * got - 100000) / 100000 < 0.005, val(d, 'amount'))
     set_amount(d, '1', 'amount')
     check('typing in "give" again re-anchors', abs((result_num(d) or 0) - got) / got < 0.005, val(d, 'amountTo'))

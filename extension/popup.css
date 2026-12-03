@@ -63,7 +63,7 @@ svg.i { width: 16px; height: 16px; display: block; fill: none; stroke: currentCo
 .brand { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; letter-spacing: -.005em; white-space: nowrap; }
 .mark { width: 14px; height: 14px; border-radius: 4px; background: var(--grad); flex: none; }
 .live { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); min-width: 0; }
-#status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+#status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex: none; }
 .live.fresh .dot { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
 .live.stale .dot { background: var(--warn); }
