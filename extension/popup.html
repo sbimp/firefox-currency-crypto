@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main id="app">
+    <label class="amount">
+      <span data-i18n="amount"></span>
+      <input id="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="1">
+    </label>
+
+    <div class="pair">
+      <button id="fromBtn" class="cur" type="button"></button>
+      <button id="swapBtn" class="swap" type="button" data-i18n-title="swap">⇄</button>
+      <button id="toBtn" class="cur" type="button"></button>
+    </div>
+
+    <div id="result" class="result" role="button" tabindex="0" data-i18n-title="clickToCopy">—</div>
+    <div id="unit" class="unit"></div>
+
+    <div id="tmtRow" class="tmt" hidden>
+      <span data-i18n="tmtTitle"></span>
+      <div class="tmt-ctl">
+        <select id="tmtMode">
+          <option value="manual" data-i18n="tmtManual"></option>
+          <option value="official" data-i18n="tmtOfficial"></option>
+        </select>
+        <input id="tmtRate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+
+    <div class="meta">
+      <span id="status" class="status"></span>
+      <button id="favBtn" class="icon" type="button" data-i18n-title="addFav">☆</button>
+      <button id="refreshBtn" class="icon" type="button" data-i18n-title="refresh">⟳</button>
+    </div>
+
+    <section class="favs">
+      <h2 data-i18n="favourites"></h2>
+      <ul id="favList"></ul>
+      <p id="favEmpty" class="hint" data-i18n="noFavs" hidden></p>
+    </section>
+  </main>
+
+  <div id="picker" class="picker" hidden>
+    <div class="picker-head">
+      <input id="pickSearch" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="search">
+      <button id="pickClose" class="icon" type="button">✕</button>
+    </div>
+    <ul id="pickList" role="listbox"></ul>
+  </div>
+
+  <script src="rates.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+dist/
+tests/screens/
+__pycache__/
+*.xpi
+# personal project notes (local paths, devices)
+FirefoxCurrency_Main.md
